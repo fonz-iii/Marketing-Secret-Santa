@@ -90,8 +90,6 @@ textarea{min-height:92px;resize:vertical}
 .buddy span{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4)}
 .buddy i{font-style:normal;font-size:22px}
 .gname{font-family:"DM Serif Display",serif;font-size:32px;color:#fff;margin:6px 0 0}
-.wish{white-space:pre-wrap;text-align:left;background:rgba(0,0,0,.2);border-radius:16px;padding:14px;font-size:14.5px;margin-top:14px;line-height:1.5}
-.wish small{display:block;color:#ffd9dd;font-size:12px;margin-bottom:4px;text-transform:uppercase;letter-spacing:.08em}
 .pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .confetti{position:fixed;z-index:9;pointer-events:none;font-size:22px;animation:conf 1.6s ease-out forwards}
@@ -121,7 +119,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
   <!-- BIG REVEAL (shown on every screen) -->
   <div class="card" id="revealCard">
     <h2 class="serif">🎉 The Big Reveal</h2>
-    <p class="lead" id="rvLead">Find out who was whose Secret Santa. Unlocks Tue, Dec 15, 6:00 PM.</p>
+    <p class="lead" id="rvLead">Find out who was whose Secret Santa. Unlocks Tue, Dec 15, 12:30 PM.</p>
     <div class="lock" id="rvLock">🔒</div>
     <button class="btn red hide" id="rvBtn">Reveal the Santas ✨</button>
     <div class="rv" id="rvList"></div>
@@ -132,7 +130,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
     <div class="tiles">
       <div class="tile"><div class="e">💸</div><small>Budget</small><strong>Max ₱300</strong></div>
       <div class="tile"><div class="e">📅</div><small>Exchange</small><strong>Tue, Dec 15</strong></div>
-      <div class="tile"><div class="e">⏰</div><small>Time</small><strong>5:30 PM</strong></div>
+      <div class="tile"><div class="e">⏰</div><small>Time</small><strong>12:00 NN</strong></div>
       <div class="tile"><div class="e">🎁</div><small>Gift</small><strong>Unisex</strong></div>
     </div>
 
@@ -148,9 +146,6 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
         <label for="pin2">Confirm PIN</label>
         <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
         <p class="hint">⚠️ Screenshot or remember your PIN. You need it to see your giftee.</p>
-        <label for="wish1">Your wishlist (2–3 ideas, max ₱300)</label>
-        <textarea id="wish1" maxlength="500" placeholder="e.g. Tumbler, scented candle, desk plant"></textarea>
-        <p class="hint">Don't write anything that gives away who you are.</p>
         <button class="btn red" id="regBtn">Register & get my codename 🎅</button>
       </div>
 
@@ -165,9 +160,9 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
       <h2 class="serif">How it works</h2>
       <div class="steps">
         <div class="step"><b>1</b>Register with a PIN and get your secret codename</div>
-        <div class="step"><b>2</b>Draw your giftee. You'll only see their codename and wishlist</div>
+        <div class="step"><b>2</b>Draw your giftee. You'll only see their codename</div>
         <div class="step"><b>3</b>Buy a unisex gift worth up to ₱300 and tag it with their codename</div>
-        <div class="step"><b>4</b>Drop it in the pile on Dec 15, 5:30 PM. Keep it secret 🤫</div>
+        <div class="step"><b>4</b>Drop it in the pile on Dec 15, 12:00 NN. Keep it secret 🤫</div>
       </div>
     </div>
   </section>
@@ -193,21 +188,12 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
         <p>You're the Secret Santa of</p>
         <div class="buddy"><span>🎅</span><i>➜</i><span>🎁</span></div>
         <div class="gname" id="gCode"></div>
-        <div class="wish"><small>Their wishlist</small><span id="gWish"></span></div>
-        <p style="margin-top:10px;font-size:12.5px">Their wishlist may change, so check back before you shop.</p>
       </div>
     </div>
 
     <div class="tiles">
       <div class="tile"><div class="e">💸</div><small>Budget</small><strong>Max ₱300</strong></div>
-      <div class="tile"><div class="e">📅</div><small>Exchange</small><strong>Dec 15 · 5:30 PM</strong></div>
-    </div>
-
-    <div class="card">
-      <h2 class="serif">My wishlist</h2>
-      <p class="lead">Your Santa sees this. Max ₱300, no hints about who you are.</p>
-      <textarea id="wish2" maxlength="500"></textarea>
-      <button class="btn" id="wishBtn">Save wishlist</button>
+      <div class="tile"><div class="e">📅</div><small>Exchange</small><strong>Dec 15 · 12:00 NN</strong></div>
     </div>
     <button class="ghost" id="outBtn">Log out</button>
   </section>
@@ -219,7 +205,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
 const API_URL = 'https://script.google.com/macros/s/AKfycbxiQUodY0ZOBoascD6QiAkz4CHB53w4BD-uCNYEXyyxbLkOXMUDoEGU2gzIEFdQ3nAMBA/exec';
 const $ = id => document.getElementById(id);
 let ME = '', PIN = '', INFO = [];
-const XMAS = new Date('2026-12-15T17:30:00+08:00');
+const XMAS = new Date('2026-12-15T12:00:00+08:00');
 
 // snow
 (() => {
@@ -232,7 +218,7 @@ const XMAS = new Date('2026-12-15T17:30:00+08:00');
   }
 })();
 
-const REVEAL = new Date('2026-12-15T18:00:00+08:00');
+const REVEAL = new Date('2026-12-15T12:30:00+08:00');
 function tick() {
   const now = new Date(), open = now >= REVEAL;
   $('rvLock').classList.toggle('hide', open);
@@ -286,13 +272,11 @@ $('name').onchange = () => {
 function show(v, fresh) {
   $('auth').classList.add('hide'); $('dash').classList.remove('hide');
   $('myCode').textContent = v.code;
-  $('wish2').value = v.wish || '';
   $('box').classList.remove('shake');
   $('noGift').classList.toggle('hide', !!v.giftee);
   $('gift').classList.toggle('hide', !v.giftee);
   if (v.giftee) {
     $('gCode').textContent = v.giftee.code;
-    $('gWish').textContent = v.giftee.wish || 'No wishlist yet. Check back later.';
     if (fresh) { $('gift').classList.add('pop'); confetti(); }
   }
 }
@@ -302,7 +286,7 @@ $('regBtn').onclick = () => {
   if (!/^\d{4}$/.test(a)) return say('PIN must be exactly 4 digits.');
   if (a !== b) return say('PINs do not match.');
   ME = $('name').value; PIN = a;
-  call('register', [ME, PIN, $('wish1').value], v => { show(v); window.scrollTo({ top: 0, behavior: 'smooth' }); say('Registered! Welcome, ' + v.code + ' 🎄', true); });
+  call('register', [ME, PIN], v => { show(v); window.scrollTo({ top: 0, behavior: 'smooth' }); say('Registered! Welcome, ' + v.code + ' 🎄', true); });
 };
 $('logBtn').onclick = () => { ME = $('name').value; PIN = $('pin').value; call('login', [ME, PIN], v => { show(v); window.scrollTo({ top: 0 }); }); };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('logBtn').click(); };
@@ -311,9 +295,8 @@ $('drawBtn').onclick = () => {
   const t0 = Date.now();
   call('draw', [ME, PIN], v => setTimeout(() => show(v, true), Math.max(0, 1800 - (Date.now() - t0))), () => $('box').classList.remove('shake'));
 };
-$('wishBtn').onclick = () => call('saveWish', [ME, PIN, $('wish2').value], v => { show(v); say('Wishlist saved ✅', true); });
 $('outBtn').onclick = () => {
-  ME = PIN = ''; ['pin', 'pin1', 'pin2', 'wish1'].forEach(i => $(i).value = '');
+  ME = PIN = ''; ['pin', 'pin1', 'pin2'].forEach(i => $(i).value = '');
   $('dash').classList.add('hide'); $('auth').classList.remove('hide');
   $('regBox').classList.add('hide'); $('logBox').classList.add('hide'); say(''); loadNames();
   window.scrollTo({ top: 0 });
