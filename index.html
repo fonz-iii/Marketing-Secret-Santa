@@ -83,9 +83,6 @@ textarea{min-height:92px;resize:vertical}
 .reveal .lights{margin:-14px -8px 10px}
 .reveal h3{font-family:"DM Serif Display",serif;font-weight:400;font-size:30px;margin:4px 0}
 .reveal p{margin:0;color:#ffd9dd;font-size:14px}
-.box{font-size:84px;margin:10px 0 0;display:inline-block}
-.shake{animation:sh .35s ease-in-out infinite}
-@keyframes sh{25%{transform:rotate(-12deg) scale(1.05)}75%{transform:rotate(12deg) scale(1.05)}}
 .buddy{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 6px}
 .buddy span{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;font-size:32px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.4)}
 .buddy i{font-style:normal;font-size:22px}
@@ -146,7 +143,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
         <label for="pin2">Confirm PIN</label>
         <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
         <p class="hint">⚠️ Screenshot or remember your PIN. You need it to see your giftee.</p>
-        <button class="btn red" id="regBtn">Register 🎅</button>
+        <button class="btn red" id="regBtn">Register & draw my giftee 🎅</button>
       </div>
 
       <div id="logBox" class="hide">
@@ -160,7 +157,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
       <h2 class="serif">How it works</h2>
       <div class="steps">
         <div class="step"><b>1</b>Register with your name and a 4-digit PIN</div>
-        <div class="step"><b>2</b>Draw your giftee. Only you will know who you got</div>
+        <div class="step"><b>2</b>Your giftee is drawn as soon as you register. Only you will know who you got</div>
         <div class="step"><b>3</b>Buy a unisex gift worth up to ₱300 and tag it with their name</div>
         <div class="step"><b>4</b>Drop it in the pile on Dec 15, 12:00 NN. Keep it secret 🤫</div>
       </div>
@@ -177,13 +174,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
 
     <div class="reveal">
       <div class="lights"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
-      <div id="noGift">
-        <h3>Who's your buddy?</h3>
-        <p>Tap below to draw your giftee. You only get one draw.</p>
-        <div class="box" id="box">🎁</div>
-        <button class="btn" id="drawBtn">Draw my giftee</button>
-      </div>
-      <div id="gift" class="hide">
+      <div id="gift">
         <h3>Cheers! 🎉</h3>
         <p>You're the Secret Santa of</p>
         <div class="buddy"><span>🎅</span><i>➜</i><span>🎁</span></div>
@@ -224,9 +215,7 @@ function tick() {
   $('rvLock').classList.toggle('hide', open);
   $('rvBtn').classList.toggle('hide', !open || $('rvList').children.length > 0);
   if (open) $('rvLead').textContent = 'The wait is over! Tap to see who was whose Secret Santa.';
-  const target = now < XMAS ? XMAS : REVEAL;
-  $('cdl').textContent = now < XMAS ? 'Gift exchange in' : 'Big reveal in';
-  const d = target - now;
+  const d = XMAS - now;
   if (d <= 0) { $('cdl').textContent = ''; $('cd').innerHTML = '<div class="done serif">🎁 Merry Christmas, Marketing!</div>'; return; }
   const u = [[Math.floor(d / 864e5), 'days'], [Math.floor(d / 36e5) % 24, 'hrs'], [Math.floor(d / 6e4) % 60, 'min'], [Math.floor(d / 1e3) % 60, 'sec']];
   $('cd').innerHTML = u.map(x => '<div><b>' + String(x[0]).padStart(2, '0') + '</b><span>' + x[1] + '</span></div>').join('');
@@ -272,8 +261,6 @@ $('name').onchange = () => {
 function show(v, fresh) {
   $('auth').classList.add('hide'); $('dash').classList.remove('hide');
   $('myCode').textContent = ME;
-  $('box').classList.remove('shake');
-  $('noGift').classList.toggle('hide', !!v.giftee);
   $('gift').classList.toggle('hide', !v.giftee);
   if (v.giftee) {
     $('gCode').textContent = v.giftee.name;
@@ -286,15 +273,10 @@ $('regBtn').onclick = () => {
   if (!/^\d{4}$/.test(a)) return say('PIN must be exactly 4 digits.');
   if (a !== b) return say('PINs do not match.');
   ME = $('name').value; PIN = a;
-  call('register', [ME, PIN], v => { show(v); window.scrollTo({ top: 0, behavior: 'smooth' }); say('Registered! Welcome, ' + ME.split(' ')[0] + ' 🎄', true); });
+  call('register', [ME, PIN], v => { show(v, true); window.scrollTo({ top: 0, behavior: 'smooth' }); say('Registered! Welcome, ' + ME.split(' ')[0] + ' 🎄', true); });
 };
 $('logBtn').onclick = () => { ME = $('name').value; PIN = $('pin').value; call('login', [ME, PIN], v => { show(v); window.scrollTo({ top: 0 }); }); };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('logBtn').click(); };
-$('drawBtn').onclick = () => {
-  $('box').classList.add('shake');
-  const t0 = Date.now();
-  call('draw', [ME, PIN], v => setTimeout(() => show(v, true), Math.max(0, 1800 - (Date.now() - t0))), () => $('box').classList.remove('shake'));
-};
 $('outBtn').onclick = () => {
   ME = PIN = ''; ['pin', 'pin1', 'pin2'].forEach(i => $(i).value = '');
   $('dash').classList.add('hide'); $('auth').classList.remove('hide');
