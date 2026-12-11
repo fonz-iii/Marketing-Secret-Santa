@@ -146,7 +146,7 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
         <label for="pin2">Confirm PIN</label>
         <input id="pin2" class="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off">
         <p class="hint">⚠️ Screenshot or remember your PIN. You need it to see your giftee.</p>
-        <button class="btn red" id="regBtn">Register & get my codename 🎅</button>
+        <button class="btn red" id="regBtn">Register 🎅</button>
       </div>
 
       <div id="logBox" class="hide">
@@ -159,9 +159,9 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
     <div class="card">
       <h2 class="serif">How it works</h2>
       <div class="steps">
-        <div class="step"><b>1</b>Register with a PIN and get your secret codename</div>
-        <div class="step"><b>2</b>Draw your giftee. You'll only see their codename</div>
-        <div class="step"><b>3</b>Buy a unisex gift worth up to ₱300 and tag it with their codename</div>
+        <div class="step"><b>1</b>Register with your name and a 4-digit PIN</div>
+        <div class="step"><b>2</b>Draw your giftee. Only you will know who you got</div>
+        <div class="step"><b>3</b>Buy a unisex gift worth up to ₱300 and tag it with their name</div>
         <div class="step"><b>4</b>Drop it in the pile on Dec 15, 12:00 NN. Keep it secret 🤫</div>
       </div>
     </div>
@@ -171,8 +171,8 @@ footer{text-align:center;color:var(--mute);font-size:12px;margin-top:18px}
   <section id="dash" class="hide">
     <div class="card me">
       <div class="av">🎅</div>
-      <div><small>Ho ho ho! Your codename is</small><h2 class="serif" id="myCode"></h2>
-        <small>Your gift on Dec 15 will be tagged with this.</small></div>
+      <div><small>Ho ho ho! Welcome,</small><h2 class="serif" id="myCode"></h2>
+        <small>Keep your giftee a secret until the reveal 🤫</small></div>
     </div>
 
     <div class="reveal">
@@ -271,12 +271,12 @@ $('name').onchange = () => {
 
 function show(v, fresh) {
   $('auth').classList.add('hide'); $('dash').classList.remove('hide');
-  $('myCode').textContent = v.code;
+  $('myCode').textContent = ME;
   $('box').classList.remove('shake');
   $('noGift').classList.toggle('hide', !!v.giftee);
   $('gift').classList.toggle('hide', !v.giftee);
   if (v.giftee) {
-    $('gCode').textContent = v.giftee.code;
+    $('gCode').textContent = v.giftee.name;
     if (fresh) { $('gift').classList.add('pop'); confetti(); }
   }
 }
@@ -286,7 +286,7 @@ $('regBtn').onclick = () => {
   if (!/^\d{4}$/.test(a)) return say('PIN must be exactly 4 digits.');
   if (a !== b) return say('PINs do not match.');
   ME = $('name').value; PIN = a;
-  call('register', [ME, PIN], v => { show(v); window.scrollTo({ top: 0, behavior: 'smooth' }); say('Registered! Welcome, ' + v.code + ' 🎄', true); });
+  call('register', [ME, PIN], v => { show(v); window.scrollTo({ top: 0, behavior: 'smooth' }); say('Registered! Welcome, ' + ME.split(' ')[0] + ' 🎄', true); });
 };
 $('logBtn').onclick = () => { ME = $('name').value; PIN = $('pin').value; call('login', [ME, PIN], v => { show(v); window.scrollTo({ top: 0 }); }); };
 $('pin').onkeydown = e => { if (e.key === 'Enter') $('logBtn').click(); };
@@ -308,9 +308,8 @@ $('rvBtn').onclick = () => call('getReveal', [], list => {
   list.forEach((p, i) => {
     const row = document.createElement('div'); row.className = 'pair'; row.style.animationDelay = (i * .12) + 's';
     const a = document.createElement('div'), t = document.createElement('span'), b = document.createElement('div');
-    a.innerHTML = '<b></b><small></small>'; b.innerHTML = '<b></b><small></small>';
-    a.firstChild.textContent = '🎅 ' + p.santa; a.lastChild.textContent = p.santaCode;
-    b.firstChild.textContent = p.giftee + ' 🎁'; b.lastChild.textContent = p.gifteeCode;
+        a.innerHTML = '<b></b>'; a.firstChild.textContent = '🎅 ' + p.santa;
+    b.innerHTML = '<b></b>'; b.firstChild.textContent = p.giftee + ' 🎁';
     t.className = 'to'; t.textContent = '➜';
     row.append(a, t, b); box.appendChild(row);
   });
